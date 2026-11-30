@@ -68,7 +68,10 @@ public class Home : MonoBehaviour
 
 
     void SearchWork(int HomeXY, bool T, int pplHome, string HomeXYst){
+        int[,,,,] Roads = new int[6, 6, 6, 6, 6];
+
         SphereWork(HomeXY, T, pplHome, HomeXYst);                               // поиск работы вокруг дома
+        SphereRoad(HomeXY, T, HomeXYst, Roads);                                        // поиск дорог вокруг дома
     }
 
 
@@ -162,33 +165,46 @@ public class Home : MonoBehaviour
     
 
 
-    /*void SphereRoad(int HomeXY, bool T, int pplHome){// есть ли вокруг дороги
-        if(pplHome != 0){
-            RoadHexs(HomeXY + 1);
-            RoadHexs(HomeXY - 1);
-            RoadHexs(HomeXY + 100);
-            RoadHexs(HomeXY - 100);
-
-            if(T && pplHome != 0){
-                RoadHexs(HomeXY + 99);
-                RoadHexs(HomeXY - 101);
-            }
-            if(!T && pplHome != 0){
-                RoadHexs(HomeXY + 101);
-                RoadHexs(HomeXY - 99);
-            }
+    void SphereRoad(int HomeXY, bool T, string HomeXYst, int[,,,,] Roads){// есть ли вокруг дороги
+        Roads = RoadHexs(HomeXY + 1, HomeXYst);
+        Roads = RoadHexs(HomeXY - 1, HomeXYst);
+        Roads = RoadHexs(HomeXY + 100, HomeXYst);
+        Roads = RoadHexs(HomeXY - 100, HomeXYst);
+        if (T)
+        {
+            Roads = RoadHexs(HomeXY + 99, HomeXYst);                                             // х целый
+            Roads = RoadHexs(HomeXY - 101, HomeXYst);
+        }
+        if (!T)
+        {
+            Roads = RoadHexs(HomeXY + 101, HomeXYst);                                            // x дробный
+            Roads = RoadHexs(HomeXY - 99, HomeXYst);
         }
     }
 
 
 
     //       координата гекса
-    void RoadHexs(int WorkXY){// есть ли в гексе дорога
-        int a = (Found(WorkXY) / 10000) % 10;                                   // тип здания
-        if (a == 1)                                                             // ищем здания работы
+    void RoadHexs(int WorkXY, string HomeXYst){// есть ли в гексе дорога
+        if (Found(WorkXY) / 10000 % 10 == 1)                // ищем здания работы
         {
-            int n = FoundPpl(WorkXY).Length;
-            string FpplWork = FoundPpl(WorkXY);
+            
+        }
+    }
+
+    /*void RoadHexs(int WorkXY, string HomeXYst){// есть ли в гексе дорога
+        if (Found(WorkXY) / 10000 % 10 == 1)                // ищем здания работы
+        {
+            bool N;
+            for(int i = 0; i < n / 9; i++){                                     // проверяем БД дороги на наличие нашего дома
+                if(FpplWork.Substring(i * 9, 9) == HomeXYst){                   // при нахождении запоминаем
+                    N = false;
+                }
+            }
+            if(N){                                                              // если нет записи записываем 
+                string pplRoad = FoundPpl(WorkXY) + HomeXYst;
+                SaveHexs(WorkXY, pplRoad);
+            }
         }
     } */
 
