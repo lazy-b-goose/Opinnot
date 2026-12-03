@@ -300,7 +300,7 @@ public class Generation : MonoBehaviour
         DataHexsesGen data = new DataHexsesGen();
         data.xy = xy;
         data.Type = Type;
-        data.ppl = " ";
+        data.ppl = "  ";
         dataList.hexses.Add(data);
     }
 
