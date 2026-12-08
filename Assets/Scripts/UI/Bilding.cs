@@ -30,6 +30,11 @@ public class Bilding : MonoBehaviour
     int y;
      Vector3 Vect;
 
+     string home = "10";
+     string farm = "01";
+     string factory = "300";
+     string mine = "50";
+
 
     public void Bild(){
 
@@ -51,6 +56,7 @@ public class Bilding : MonoBehaviour
                     Instantiate(Obj, Vect, Quaternion.identity);
                     Type += 1000;                                       // дом
                     GameData.Stone -= 20;
+                    SaveHexsPpl(GameData.XY, home);
                 }else{
                     Debug.Log("Тут уже что-то построено");
                 }break;
@@ -62,6 +68,7 @@ public class Bilding : MonoBehaviour
                     Type += 2000;                                       // завод
                     GameData.Stone -= 60;
                     GameData.Iron -= 30;
+                    SaveHexsPpl(GameData.XY, factory);
                 }else{
                     Debug.Log("Тут уже что-то построено");
                 }break;
@@ -74,6 +81,7 @@ public class Bilding : MonoBehaviour
                         Type += 3000;                                   // шахта
                         GameData.Stone -= 50;
                         GameData.Iron -= 20;
+                        SaveHexsPpl(GameData.XY, mine);
                     }else{
                             Debug.Log("Шахту можно построить только на месторождении");
                         }
@@ -88,6 +96,7 @@ public class Bilding : MonoBehaviour
                         Instantiate(Obj, Vect, Quaternion.identity);
                         Type += 4000;                                   // ферма
                         GameData.Stone -= 10;
+                        SaveHexsPpl(GameData.XY, farm);
                         }else{
                             Debug.Log("Ферму можно построить только на равнине");
                         }
@@ -168,6 +177,20 @@ public class Bilding : MonoBehaviour
         }
 
         hex.Type = newType;
+    }
+
+    public void SaveHexsPpl(int xy, string newType) // сохранение ppl переменной
+    {
+        Hexse hex = data.hexses.FirstOrDefault(h => h.xy == xy);
+
+        if (hex == null)
+        {
+            hex = new Hexse();
+            hex.xy = xy;
+            data.hexses.Add(hex);
+        }
+
+        hex.ppl = newType;
     }
 
     public void SaveToFile(){

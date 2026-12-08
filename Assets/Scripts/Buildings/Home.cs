@@ -33,7 +33,7 @@ public class Home : MonoBehaviour
         string HomeXYst = HomeXY.ToString();
 
         JsonDownload();
-        SaveHexs(HomeXY, "50");
+        SaveHexs(HomeXY, "10");
 
         bool T;
         if ((a.x / 1) == 0)     // true если х не дробный
@@ -57,38 +57,76 @@ public class Home : MonoBehaviour
     
 
     void SearchWork(int HomeXY, bool T, int pplHome, string HomeXYst){
-        int[] RoadsI = new int[6];                                                          // первая клетка работы
+        int[] Roads = new int[1000000];                                                          // первая клетка дороги
 
-        pplHome = SphereWork(HomeXY, T, pplHome, HomeXYst, -1, RoadsI, HomeXY);                               // поиск работы вокруг дома
-        RoadsI = SphereRoad(HomeXY, T, HomeXYst, RoadsI);                                            // поиск дорог вокруг дома
+        pplHome = SphereWork(HomeXY, T, pplHome, HomeXYst, -1, Roads, HomeXY);                  // поиск работы вокруг дома
+        Roads = SphereRoad(HomeXY, T, Roads, 0);                                             // поиск дорог вокруг дома
         
         for(int i = 0; i < 6; i++)
         {
-            if(RoadsI[i] != -1)
+            if(Roads[i] != -1)
             {
-                pplHome = SphereWork(RoadsI[i], T, pplHome, HomeXYst, i, RoadsI, HomeXY);
-                //SphereRoad(i, T, HomeXYst, RoadsI);
+                pplHome = SphereWork(Roads[i], T, pplHome, HomeXYst, i, Roads, HomeXY);
+                Roads = SphereRoad(Roads[i], T, Roads, i);
+                for(int u = 0; u < 6; u++)
+                {
+                    if(Roads[i*10 + u] != -1)
+                    {
+                        pplHome = SphereWork(Roads[i*10 + u], T, pplHome, HomeXYst, i*10 + u, Roads, HomeXY);
+                        Roads = SphereRoad(Roads[i*10 + u], T, Roads, i*10 + u);
+                        for(int y = 0; y < 6; y++)
+                        {
+                            if(Roads[i*100 + u*10 + y] != -1)
+                            {
+                                pplHome = SphereWork(Roads[i*100 + u*10 + y], T, pplHome, HomeXYst, i*100 + u*10 + y, Roads, HomeXY);
+                                Roads = SphereRoad(Roads[i*100 + u*10 + y], T, Roads, i*100 + u*10 + y);
+                                for(int t = 0; t < 6; t++)
+                                {
+                                    if(Roads[i*1000 + u*100 + y*10 + t] != -1)
+                                    {
+                                        pplHome = SphereWork(Roads[i*1000 + u*100 + y*10 + t], T, pplHome, HomeXYst, i*1000 + u*100 + y*10 + t, Roads, HomeXY);
+                                        Roads = SphereRoad(Roads[i*1000 + u*100 + y*10 + t], T, Roads, i*1000 + u*100 + y*10 + t);
+                                        for(int r = 0; r < 6; r++)
+                                        {
+                                            if(Roads[i*10000 + u*1000 + y*100 + t*10 + r] != -1)
+                                            {
+                                                pplHome = SphereWork(Roads[i*10000 + u*1000 + y*100 + t*10 + r], T, pplHome, HomeXYst, i*10000 + u*1000 + y*100 + t*10 + r, Roads, HomeXY);
+                                                Roads = SphereRoad(Roads[i*10000 + u*1000 + y*100 + t*10 + r], T, Roads, i*10000 + u*1000 + y*100 + t*10 + r);
+                                                for(int e = 0; e < 6; e++)
+                                                {
+                                                    if(Roads[i*100000 + u*10000 + y*1000 + t*100 + r*10 + e] != -1){
+                                                        pplHome = SphereWork(Roads[i*100000 + u*10000 + y*1000 + t*100 + r*10 + e], T, pplHome, HomeXYst, i*100000 + u*10000 + y*1000 + t*100 + r*10 + e, Roads, HomeXY);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-    int SphereWork(int HomeXY, bool T, int pplHome, string HomeXYst, int i, int[] RoadsI, int MainHomeXY){// есть ли вокруг рабочие здания
+    int SphereWork(int HomeXY, bool T, int pplHome, string HomeXYst, int i, int[] Roads, int MainHomeXY){// есть ли вокруг рабочие здания
         if(pplHome != 0){
-            pplHome = WorkHexs(HomeXY + 1, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
-            pplHome = WorkHexs(HomeXY - 1, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
-            pplHome = WorkHexs(HomeXY + 100, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
-            pplHome = WorkHexs(HomeXY - 100, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
+            pplHome = WorkHexs(HomeXY + 1, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
+            pplHome = WorkHexs(HomeXY - 1, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
+            pplHome = WorkHexs(HomeXY + 100, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
+            pplHome = WorkHexs(HomeXY - 100, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
         }
         if(T && pplHome != 0){                                                  // х целый
-            pplHome = WorkHexs(HomeXY + 99, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
-            pplHome = WorkHexs(HomeXY - 101, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
+            pplHome = WorkHexs(HomeXY + 99, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
+            pplHome = WorkHexs(HomeXY - 101, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
         }
         if(!T && pplHome != 0){                                                 // x дробный
-            pplHome = WorkHexs(HomeXY + 101, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
-            pplHome = WorkHexs(HomeXY - 99, pplHome, HomeXYst, HomeXY, i, RoadsI, MainHomeXY);
+            pplHome = WorkHexs(HomeXY + 101, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
+            pplHome = WorkHexs(HomeXY - 99, pplHome, HomeXYst, HomeXY, i, Roads, MainHomeXY);
         }
         return pplHome;
     }
-    int WorkHexs(int WorkXY, int pplHome, string HomeXYst, int HomeXY, int i, int[] RoadsI, int MainHomeXY){// есть ли в гексе рабочие здания
+    int WorkHexs(int WorkXY, int pplHome, string HomeXYst, int HomeXY, int i, int[] Roads, int MainHomeXY){// есть ли в гексе рабочие здания
         int a = Found(WorkXY) / 1000 % 10;                                          // тип здания
         if (a == 2 || a == 3 || a == 4 || a == 6)                                   // ищем здания работы
         {
@@ -156,31 +194,51 @@ public class Home : MonoBehaviour
             
             if(i != -1)
             {
-                RoadSave(HomeXYst, i, RoadsI);          // указываем дороге что она часть пути
+                RoadSave(HomeXYst, i, Roads);          // указываем дороге что она часть пути
             }
-            Debug.Log(FoundPpl(MainHomeXY)); 
         }
         
         
 
         return pplHome;
     }
-    int[] SphereRoad(int HomeXY, bool T, string HomeXYst, int[] RoadsI){// есть ли вокруг дороги
-        RoadsI[0] = RoadHexs(HomeXY + 1);
-        RoadsI[1] = RoadHexs(HomeXY - 1);
-        RoadsI[2] = RoadHexs(HomeXY + 100);
-        RoadsI[3] = RoadHexs(HomeXY - 100);
+    void RoadSave(string HomeXYst, int i, int[] Roads){// запись дома в дорогу
+        for(int b = i.ToString().Length; b > 0; b--){
+            string pplRoad = FoundPpl(Roads[i]);
+            int n = pplRoad.Length;
+            bool N = true;
+            for(int ii = 0; ii < n / 7; ii++){                                     // проверяем БД дороги на наличие нашего дома
+                    if(pplRoad.Substring(ii * 7, 7) == HomeXYst){                   // при нахождении запоминаем
+                        N = false;
+                    }
+                }
+            if (N)
+            {
+                pplRoad += HomeXYst;
+                SaveHexs(Roads[i], pplRoad);
+            }
+        }
+    } 
+
+
+
+    int[] SphereRoad(int HomeXY, bool T, int[] Roads, int i){// есть ли вокруг дороги
+        Roads[i*10 + 0] = RoadHexs(HomeXY + 1);
+        Roads[i*10 + 1] = RoadHexs(HomeXY - 1);
+        Roads[i*10 + 2] = RoadHexs(HomeXY + 100);
+        Roads[i*10 + 3] = RoadHexs(HomeXY - 100);
         if (T)
         {
-            RoadsI[4] = RoadHexs(HomeXY + 99);                                             // х целый
-            RoadsI[5] = RoadHexs(HomeXY - 101);
+            Roads[i*10 + 4] = RoadHexs(HomeXY + 99);                                             // х целый
+            Roads[i*10 + 5] = RoadHexs(HomeXY - 101);
         }
         if (!T)
         {
-            RoadsI[4] = RoadHexs(HomeXY + 101);                                            // x дробный
-            RoadsI[5] = RoadHexs(HomeXY - 99);
+            Roads[i*10 + 4] = RoadHexs(HomeXY + 101);                                            // x дробный
+            Roads[i*10 + 5] = RoadHexs(HomeXY - 99);
         }
-        return RoadsI;
+
+        return Roads;
     }
     int RoadHexs(int WorkXY){// есть ли в гексе дорога
         if (Found(WorkXY) / 10000 % 10 == 1)                // ищем здания работы
@@ -192,23 +250,6 @@ public class Home : MonoBehaviour
             return -1;
         }
     }
-    void RoadSave(string HomeXYst, int i, int[] RoadsI){// запись дома в дорогу
-        string pplRoad = FoundPpl(RoadsI[i]);
-        int n = pplRoad.Length;
-        bool N = true;
-        for(int ii = 0; ii < n / 7; ii++){                                     // проверяем БД дороги на наличие нашего дома
-                if(pplRoad.Substring(ii * 7, 7) == HomeXYst){                   // при нахождении запоминаем
-                    N = false;
-                }
-            }
-        if (N)
-        {
-            pplRoad += HomeXYst;
-            SaveHexs(RoadsI[i], pplRoad);
-        }
-    } 
-
-
 
 
 
